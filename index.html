@@ -37,7 +37,7 @@ function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setT
 function render(){
  const q=$("search").value.toLowerCase();
  const list=products.filter(p=>(filter==="All"||p.type===filter)&&p.name.toLowerCase().includes(q));
- $("grid").innerHTML=list.length?list.map((p,i)=>`<article class="product" style="animation-delay:${i*45}ms"><div class="photo">${p.image?`<img src="${p.image}" alt="${escapeHtml(p.name)}">`:`<span style="font-size:90px">${p.emoji||"👟"}</span>`}<span class="type-label">${p.type}</span></div><div class="product-info"><div><h3>${escapeHtml(p.name)}</h3><small>${p.type} shoes</small></div><span class="price">${money(p.price)}</span></div><button class="add" data-add="${p.id}">Add to bag +</button></article>`).join(""):'<div class="empty">No shoes found. Add a product or try another search.</div>';
+ $("grid").innerHTML=list.length?list.map((p,i)=>`<article class="product" style="animation-delay:${i*45}ms"><div class="photo">${p.image?`<img src="${p.image}" alt="${escapeHtml(p.name)}">`:`<span style="font-size:90px">${p.emoji||"👟"}</span>`}<span class="type-label">${p.type}</span></div><div class="product-info"><div><h3>${escapeHtml(p.name)}</h3><small>${p.type} shoes</small></div><span class="price">${money(p.price)}</span></div><button class="add" data-add="${p.id}">Add to bag +</button><button class="add whatsapp-order" data-wa="${p.id}" style="margin-top:7px;background:#d7ff57;border-color:#d7ff57;color:#151515">Order on WhatsApp ↗</button></article>`).join(""):'<div class="empty">No shoes found. Add a product or try another search.</div>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function updateCart(){
@@ -51,7 +51,7 @@ function closeCart(){$("drawer").classList.remove("open");$("backdrop").classLis
 $("filters").addEventListener("click",e=>{let b=e.target.closest("[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
 document.querySelectorAll("[data-category]").forEach(a=>a.addEventListener("click",()=>{filter=a.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===filter));render()}));
 $("search").addEventListener("input",render);
-$("grid").addEventListener("click",e=>{let b=e.target.closest("[data-add]");if(!b)return;let id=+b.dataset.add;cart[id]=(cart[id]||0)+1;updateCart();toast("Added to your bag")});
+$("grid").addEventListener("click",e=>{let w=e.target.closest("[data-wa]");if(w){let p=products.find(x=>x.id===+w.dataset.wa);if(!p)return;let msg=`Hi 99KICKFREAK! I would like to order: ${p.name} (${p.type}) for ${money(p.price)}. Please share the next steps.`;window.open("https://wa.me/919326622707?text="+encodeURIComponent(msg),"_blank","noopener");return;}let b=e.target.closest("[data-add]");if(!b)return;let id=+b.dataset.add;cart[id]=(cart[id]||0)+1;updateCart();toast("Added to your bag")});
 $("cartLines").addEventListener("click",e=>{let b=e.target.closest("[data-qty]");if(!b)return;let id=+b.dataset.qty;cart[id]=(cart[id]||0)+ +b.dataset.d;if(cart[id]<=0)delete cart[id];updateCart()});
 $("openCart").addEventListener("click",openCart);$("closeCart").addEventListener("click",closeCart);$("backdrop").addEventListener("click",closeCart);
 $("checkout").addEventListener("click",()=>toast("Checkout is not connected yet."));
