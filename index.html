@@ -21,23 +21,24 @@
 <div class="price-strip"><div class="price-box"><span>Simple shoes</span><strong>₹1,199</strong></div><div class="price-box"><span>Premium shoes</span><strong>₹1,799</strong></div></div>
 <div class="toolbar"><div class="filters" id="filters"><button class="filter active" data-filter="All">All shoes</button><button class="filter" data-filter="Simple">Simple · ₹1,199</button><button class="filter" data-filter="Premium">Premium · ₹1,799</button></div><input class="search" id="search" type="search" placeholder="Search shoes..." aria-label="Search shoes"></div><div class="grid" id="grid"></div></section>
 <section class="admin" id="add-shoes"><div class="admin-top"><div><div class="eyebrow dark">STORE OWNER AREA</div><h2>Add your shoe photos</h2><p>Choose a shoe image, select Simple or Premium, and add it to your shop. The price is set automatically.</p></div></div>
-<form class="admin-form" id="uploadForm"><div class="field"><label for="shoeImage">Shoe image</label><input id="shoeImage" type="file" accept="image/*" required></div><div class="field"><label for="shoeType">Shoe category</label><select id="shoeType"><option value="Simple">Simple — ₹1,199</option><option value="Premium">Premium — ₹1,799</option></select></div><div class="field"><label for="shoeName">Shoe name (optional)</label><input id="shoeName" type="text" placeholder="e.g. White Street Sneaker"></div><button class="upload" type="submit">＋ Add shoe</button></form><p class="admin-hint">Tip: Your uploaded photos are kept in this browser on this device. For a public live store, upload the product images to your website hosting or product database.</p></section>
+<form class="admin-form" id="loginForm"><div class="field"><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" required></div><div class="field"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" required></div><button class="upload">Owner login</button></form><button id="logout" class="upload" hidden>Log out</button><form class="admin-form" id="uploadForm" style="display:none"><div class="field"><label for="shoeImage">Shoe image</label><input id="shoeImage" type="file" accept="image/*" required></div><div class="field"><label for="shoeType">Shoe category</label><select id="shoeType"><option value="Simple">Simple — ₹1,199</option><option value="Premium">Premium — ₹1,799</option></select></div><div class="field"><label for="shoeName">Shoe name (optional)</label><input id="shoeName" type="text" placeholder="e.g. White Street Sneaker"></div><button class="upload" type="submit">＋ Add shoe</button></form><p class="admin-hint">Sign in as the store owner to publish products for all customers.</p></section>
 </main>
 <footer class="footer"><a class="logo" href="#">99KICKFREAK<span>.</span></a><span>© 2026 99KICKFREAK · Demo storefront</span><span>Contact&nbsp; · &nbsp;Shipping&nbsp; · &nbsp;Returns</span></footer>
 <div class="backdrop" id="backdrop"></div><aside class="drawer" id="drawer" aria-label="Shopping bag"><div class="drawer-head"><h2>Your bag</h2><button class="close" id="closeCart">×</button></div><div class="cart-lines" id="cartLines"></div><div class="cart-bottom"><div class="subtotal"><span>Subtotal</span><strong id="subtotal">₹0</strong></div><button class="checkout" id="checkout">Continue to checkout</button><div class="fine">Demo store — payment processing is not connected.</div></div></aside><div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const db=supabase.createClient("https://bdnzyeuurlsmtvguauhx.supabase.co","sb_publishable__bviNFXnruGKSCOy7fJaDQ_YqDoTtha");
+const OWNER="da7ec534-cba5-4714-b0e1-0d48ddb38f72";
+let owner=false;
 const FIXED={Simple:1199,Premium:1799};
-let products=[
-{id:1,name:"Everyday Runner",type:"Simple",price:1199,image:"",emoji:"👟"},
-{id:2,name:"Street Classic",type:"Premium",price:1799,image:"",emoji:"🥾"}
-];
+let products=[];
 let cart={},filter="All",nextId=3;
 const $=id=>document.getElementById(id),money=n=>"₹"+n.toLocaleString("en-IN");
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1900)}
 function render(){
  const q=$("search").value.toLowerCase();
  const list=products.filter(p=>(filter==="All"||p.type===filter)&&p.name.toLowerCase().includes(q));
- $("grid").innerHTML=list.length?list.map((p,i)=>`<article class="product" style="animation-delay:${i*45}ms"><div class="photo">${p.image?`<img src="${p.image}" alt="${escapeHtml(p.name)}">`:`<span style="font-size:90px">${p.emoji||"👟"}</span>`}<span class="type-label">${p.type}</span></div><div class="product-info"><div><h3>${escapeHtml(p.name)}</h3><small>${p.type} shoes</small></div><span class="price">${money(p.price)}</span></div><label class="size-label" for="size-${p.id}">SELECT UK SIZE</label><select class="size-select" id="size-${p.id}" data-size-for="${p.id}" aria-label="Select UK shoe size"><option value="">Choose your size</option><option value="6">UK 6</option><option value="7">UK 7</option><option value="8">UK 8</option><option value="9">UK 9</option><option value="10">UK 10</option></select><button class="add" data-add="${p.id}">Add to bag +</button><button class="add whatsapp-order" data-wa="${p.id}" style="margin-top:7px;background:#d7ff57;border-color:#d7ff57;color:#151515">Order on WhatsApp ↗</button></article>`).join(""):'<div class="empty">No shoes found. Add a product or try another search.</div>';
+ $("grid").innerHTML=list.length?list.map((p,i)=>`<article class="product" style="animation-delay:${i*45}ms"><div class="photo">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}">`:`<span style="font-size:90px">${p.emoji||"👟"}</span>`}<span class="type-label">${p.type}</span></div><div class="product-info"><div><h3>${escapeHtml(p.name)}</h3><small>${p.type} shoes</small></div><span class="price">${money(p.price)}</span></div><label class="size-label" for="size-${p.id}">SELECT UK SIZE</label><select class="size-select" id="size-${p.id}" data-size-for="${p.id}" aria-label="Select UK shoe size"><option value="">Choose your size</option><option value="6">UK 6</option><option value="7">UK 7</option><option value="8">UK 8</option><option value="9">UK 9</option><option value="10">UK 10</option></select><button class="add" data-add="${p.id}">Add to bag +</button><button class="add whatsapp-order" data-wa="${p.id}" style="margin-top:7px;background:#d7ff57;border-color:#d7ff57;color:#151515">Order on WhatsApp ↗</button></article>`).join(""):'<div class="empty">No shoes found. Check back soon.</div>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function updateCart(){
@@ -51,16 +52,49 @@ function closeCart(){$("drawer").classList.remove("open");$("backdrop").classLis
 $("filters").addEventListener("click",e=>{let b=e.target.closest("[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
 document.querySelectorAll("[data-category]").forEach(a=>a.addEventListener("click",()=>{filter=a.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===filter));render()}));
 $("search").addEventListener("input",render);
-$("grid").addEventListener("click",e=>{let w=e.target.closest("[data-wa]");if(w){let p=products.find(x=>x.id===+w.dataset.wa);if(!p)return;let size=$("size-"+p.id).value;if(!size){toast("Please select a UK shoe size first.");$("size-"+p.id).focus();return;}let msg=`Hi 99KICKFREAK! I would like to order: ${p.name} (${p.type}), UK size ${size}, for ${money(p.price)}. Please share the next steps.`;window.open("https://wa.me/919326622707?text="+encodeURIComponent(msg),"_blank","noopener");return;}let b=e.target.closest("[data-add]");if(!b)return;let id=+b.dataset.add;cart[id]=(cart[id]||0)+1;updateCart();toast("Added to your bag")});
-$("cartLines").addEventListener("click",e=>{let b=e.target.closest("[data-qty]");if(!b)return;let id=+b.dataset.qty;cart[id]=(cart[id]||0)+ +b.dataset.d;if(cart[id]<=0)delete cart[id];updateCart()});
+$("grid").addEventListener("click",e=>{let w=e.target.closest("[data-wa]");if(w){let p=products.find(x=>x.id===w.dataset.wa);if(!p)return;let size=$("size-"+p.id).value;if(!size){toast("Please select a UK shoe size first.");$("size-"+p.id).focus();return;}let msg=`Hi 99KICKFREAK! I would like to order: ${p.name} (${p.type}), UK size ${size}, for ${money(p.price)}. Please share the next steps.`;window.open("https://wa.me/919326622707?text="+encodeURIComponent(msg),"_blank","noopener");return;}let b=e.target.closest("[data-add]");if(!b)return;let id=b.dataset.add;cart[id]=(cart[id]||0)+1;updateCart();toast("Added to your bag")});
+$("cartLines").addEventListener("click",e=>{let b=e.target.closest("[data-qty]");if(!b)return;let id=b.dataset.qty;cart[id]=(cart[id]||0)+ +b.dataset.d;if(cart[id]<=0)delete cart[id];updateCart()});
 $("openCart").addEventListener("click",openCart);$("closeCart").addEventListener("click",closeCart);$("backdrop").addEventListener("click",closeCart);
 $("checkout").addEventListener("click",()=>toast("Checkout is not connected yet."));
-$("uploadForm").addEventListener("submit",e=>{
- e.preventDefault();const file=$("shoeImage").files[0];if(!file)return;
- if(!file.type.startsWith("image/")){toast("Please choose an image file.");return}
- if(file.size>5*1024*1024){toast("Please use an image under 5 MB.");return}
- const reader=new FileReader();reader.onload=()=>{const type=$("shoeType").value;const name=$("shoeName").value.trim()||`${type} Shoe ${nextId-2}`;products.push({id:nextId++,name,type,price:FIXED[type],image:reader.result});render();e.target.reset();toast("Your shoe has been added!")};reader.readAsDataURL(file);
+async function loadProducts(){
+ const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+ if(error){$("grid").textContent="Could not load products. Please refresh.";return false;}
+ products=data.map(p=>({id:p.id,name:p.name,type:p.category,price:p.price,image:p.image_url}));
+ render();updateCart();return true;
+}
+function setOwner(session){
+ owner=session?.user?.id===OWNER;
+ $("loginForm").style.display=owner?"none":"grid";
+ $("uploadForm").style.display=owner?"grid":"none";
+ $("logout").hidden=!owner;
+}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$("ownerEmail").value,password:$("ownerPassword").value});
+ $("ownerPassword").value="";
+ if(error){toast(error.message);return;}
+ if(data.user.id!==OWNER){await db.auth.signOut();toast("Owner access only.");return;}
+ setOwner(data.session);toast("Signed in");
 });
-render();updateCart();
+$("logout").onclick=async()=>{await db.auth.signOut();setOwner(null)};
+db.auth.onAuthStateChange((event,session)=>setOwner(session));
+$("uploadForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!owner)return;
+ const file=$("shoeImage").files[0];if(!file)return;
+ const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+ if(!extensions[file.type]||file.size>5*1024*1024){toast("Use JPG, PNG or WebP under 5 MB.");return;}
+ const button=e.target.querySelector("button");button.disabled=true;
+ const type=$("shoeType").value;
+ const name=$("shoeName").value.trim()||type+" Shoe "+(products.filter(p=>p.type===type).length+1);
+ const path=crypto.randomUUID()+"."+extensions[file.type];
+ try{
+ const {error}=await db.storage.from("shoe-images").upload(path,file,{contentType:file.type});
+ if(error)throw error;
+ const image_url=db.storage.from("shoe-images").getPublicUrl(path).data.publicUrl;
+ const result=await db.from("products").insert({name,category:type,image_url});
+ if(result.error){await db.storage.from("shoe-images").remove([path]);throw result.error;}
+ e.target.reset();const loaded=await loadProducts();toast(loaded?"Shoe published!":"Shoe saved. Refresh to view.");
+ }catch(error){toast(error.message||"Upload failed");}finally{button.disabled=false;}
+});
+loadProducts();updateCart();
 </script>
 </body></html>
